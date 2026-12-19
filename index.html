@@ -90,6 +90,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--hero);flex:none;margin
   <input id="em" type="email" placeholder="Email" autocomplete="email" aria-label="Email">
   <input id="pw" type="password" placeholder="Password, 8 or more characters" autocomplete="current-password" aria-label="Password">
   <label class="chk hide" id="agwrap"><input type="checkbox" id="ag"><span>I’m 18 or older and I agree to the <a href="#" class="lg" data-p="terms" target="_blank" rel="noopener">terms of service</a> and <a href="#" class="lg" data-p="privacy" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+  <div id="cf" style="margin:12px 0;min-height:65px"></div>
   <div class="err" id="aerr" role="alert"></div>
   <button class="btn full" id="go">Sign in</button>
   <p style="text-align:center;margin-top:16px"><a href="#" id="sw">New here? Create an account</a></p>
@@ -147,6 +148,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--hero);flex:none;margin
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script>
 var SB_URL="https://likjzprxdvanafyfcvlo.supabase.co";
 var SB_KEY="sb_publishable_zTxI2-rjJBXcuSXFiMxuzQ_q6UK8CVJ";
@@ -157,6 +159,9 @@ var CARDS=[{id:"gc5",n:"$5 gift card",s:"$5",c:5000},{id:"gc10",n:"$10 gift card
 var LABEL={video:"Watched a video",survey:"Survey",offer:"Offer",redeem:"Gift card requested",reversal:"Task reversed",adjust:"Adjustment"};
 var STATUS={pending:"Pending",sent:"Sent",rejected:"Rejected"};
 var user=null,coins=0,lastCoins=null,signup=false;
+var CF_KEY="0x4AAAAAAG4A6Sa7sbTx934K",cfToken=null,cfId=null;
+function cfInit(){if(window.turnstile&&cfId===null){cfId=turnstile.render("#cf",{sitekey:CF_KEY,callback:function(t){cfToken=t},"expired-callback":function(){cfToken=null},"error-callback":function(){cfToken=null}})}}
+window.addEventListener("load",function(){cfInit();setTimeout(cfInit,1500)});
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 document.querySelectorAll(".lg").forEach(function(a){a.href=LEGAL+"#"+a.dataset.p});
@@ -204,16 +209,18 @@ $("go").onclick=async function(){
   var email=$("em").value.trim(),pw=$("pw").value;
   $("aerr").textContent="";
   if(!email||pw.length<8){$("aerr").textContent="Enter your email and a password of 8 or more characters.";return}
+  if(!cfToken){$("aerr").textContent="Please complete the check above first.";return}
   $("go").disabled=true;
   var r;
   if(signup){
     if(!$("ag").checked){$("aerr").textContent="Please confirm you are 18 or older and agree to the terms.";$("go").disabled=false;return}
-    r=await sb.auth.signUp({email:email,password:pw,options:{data:{agreed:"true"}}});
+    r=await sb.auth.signUp({email:email,password:pw,options:{data:{agreed:"true"},captchaToken:cfToken}});
     if(!r.error&&!r.data.session){$("aerr").textContent="Check your email and tap the confirmation link, then sign in.";}
   }else{
-    r=await sb.auth.signInWithPassword({email:email,password:pw});
+    r=await sb.auth.signInWithPassword({email:email,password:pw,options:{captchaToken:cfToken}});
   }
   if(r.error)$("aerr").textContent=r.error.message;
+  if(window.turnstile&&cfId!==null){turnstile.reset(cfId)}cfToken=null;
   $("go").disabled=false;
 };
 $("out").onclick=function(){lastCoins=null;sb.auth.signOut()};
