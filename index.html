@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CoinNest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F3CFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F0FF;--surf:#FFFFFF;--ink:#16134A;--mut:#5E5A8C;--bd:#16134A;--hero:#2F3CFF;--yel:#FFD23F;--coral:#FF6F91;--mint:#8FE8C0;--bar:#16134A;--barfg:#C9C6FF;--pos:#0B7A4B;--neg:#C21F4B;
+--head:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#100E33;--surf:#1C1A55;--ink:#F2F0FF;--mut:#A9A5E0;--bd:#6F6ADB;--bar:#2B2877;--barfg:#C9C6FF;--pos:#6EE7A8;--neg:#FF8CA8}}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
+.app{max-width:480px;margin:0 auto;padding:16px 16px 120px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:8px;font:800 22px var(--head);letter-spacing:-.5px}
+.logo svg{width:28px;height:28px}
+.link{background:none;border:0;color:var(--ink);font:600 15px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
+.hero{position:relative;background:var(--hero);color:#fff;border:2px solid var(--bd);border-radius:28px 28px 28px 8px;padding:22px 22px 20px;margin:16px 0 8px;box-shadow:6px 6px 0 var(--bd)}
+.hero .lbl{font-size:15px;opacity:.9}
+.bal{font:800 58px/1 var(--head);letter-spacing:-2px;color:var(--yel);margin:6px 0 4px}
+.hero .sub{font-size:15px}
+.hero .big{position:absolute;right:16px;top:-22px;width:76px;height:76px;transform:rotate(12deg)}
+.hero .big svg{width:100%;height:100%;filter:drop-shadow(3px 3px 0 var(--bd))}
+.prog{margin-top:16px}
+.prog .tx{font-size:14px;margin-bottom:6px}
+.track{height:14px;border-radius:99px;border:2px solid var(--bd);background:rgba(255,255,255,.25);overflow:hidden}
+.track i{display:block;height:100%;background:var(--yel);border-right:2px solid var(--bd);width:0}
+h2{font:700 22px var(--head);letter-spacing:-.3px;margin:30px 0 10px}
+.t{font-weight:700}.s{color:var(--mut);font-size:14px}
+.grow{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:12px}
+.li{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:2px dotted color-mix(in srgb,var(--bd) 40%,transparent)}
+.li:last-child{border-bottom:0}
+.amt{font:800 19px var(--head)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+button{font:700 16px var(--body)}
+.btn{border:2px solid var(--bd);border-radius:99px;padding:11px 20px;background:var(--yel);color:#16134A;cursor:pointer;box-shadow:3px 3px 0 var(--bd);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--bd)}
+.btn.alt{background:var(--surf);color:var(--ink)}
+.btn.full{width:100%;padding:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+input[type=email],input[type=password]{width:100%;font:500 16px var(--body);padding:14px;border-radius:14px;border:2px solid var(--bd);background:var(--surf);color:var(--ink);margin:6px 0}
+a{color:var(--ink);font-weight:700}
+.gc{display:flex;border:2px solid var(--bd);border-radius:18px;overflow:hidden;background:var(--surf);margin-bottom:14px;box-shadow:4px 4px 0 var(--bd)}
+.gc .stub{width:96px;display:grid;place-items:center;font:800 30px var(--head);color:#16134A;border-right:2px dashed var(--bd)}
+.gc .body{flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px}
+.gc:nth-child(1) .stub{background:var(--yel)}.gc:nth-child(2) .stub{background:var(--coral)}.gc:nth-child(3) .stub{background:var(--mint)}
+.tile{display:flex;align-items:center;gap:14px;border:2px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px;color:#16134A;box-shadow:4px 4px 0 var(--bd)}
+.tile:nth-child(1){background:var(--yel)}.tile:nth-child(2){background:var(--coral)}.tile:nth-child(3){background:var(--mint)}
+.tile .em{font:800 26px var(--head);width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid #16134A;display:grid;place-items:center;flex:none}
+.tile .s{color:#16134A;opacity:.8}
+.pill{font:700 13px var(--body);border:2px solid #16134A;border-radius:99px;padding:3px 10px;background:#fff;color:#16134A;white-space:nowrap}
+.note{border:2px dashed var(--bd);border-radius:14px;padding:12px;font-size:15px;margin:8px 0 16px}
+.err{color:var(--neg);font-size:14px;min-height:20px;font-weight:500}
+.tabs{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;padding:0 16px;pointer-events:none}
+.tabs div{pointer-events:auto;display:flex;gap:4px;background:var(--bar);border:2px solid var(--bd);border-radius:99px;padding:6px;width:100%;max-width:420px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--barfg);border-radius:99px;padding:8px 4px;font-size:13px;cursor:pointer}
+.tabs button svg{width:22px;height:22px}
+.tabs button[aria-current="true"]{background:var(--yel);color:#16134A}
+.ov{position:fixed;inset:0;background:rgba(10,8,40,.7);display:none;place-items:center;padding:20px;z-index:10}
+.ov.on{display:grid}
+.box{background:var(--surf);border:2px solid var(--bd);border-radius:22px;padding:22px;max-width:360px;width:100%;box-shadow:6px 6px 0 var(--bd)}
+.hide{display:none}
+.auth{max-width:400px;margin:5vh auto 0;padding:0 20px 40px}
+.auth .big{width:84px;height:84px;transform:rotate(-10deg);margin-bottom:10px}
+.auth h1{font:800 42px/1.02 var(--head);letter-spacing:-1.5px;margin:0 0 10px}
+.auth p{margin:0 0 14px}
+label.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:12px 0}
+label.chk input{width:20px;height:20px;accent-color:var(--hero);flex:none;margin-top:2px}
+.foot{display:flex;gap:18px;justify-content:center;margin-top:28px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){@keyframes flip{from{transform:rotate(12deg) rotateY(0)}to{transform:rotate(12deg) rotateY(360deg)}}.hero .big.flip{animation:flip .8s ease-in-out}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="coin" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#FFD23F" stroke="#16134A" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="#16134A" stroke-width="2.5" stroke-dasharray="3 4"/><path d="M39 24a10 10 0 1 0 0 16" fill="none" stroke="#16134A" stroke-width="5" stroke-linecap="round"/></symbol>
+</svg>
+
+<div id="authv" class="auth hide">
+  <svg class="big"><use href="#coin"/></svg>
+  <h1>Earn coins. Cash out in gift cards.</h1>
+  <p class="s" id="authsub">Sign in to see your coins.</p>
+  <input id="em" type="email" placeholder="Email" autocomplete="email" aria-label="Email">
+  <input id="pw" type="password" placeholder="Password, 8 or more characters" autocomplete="current-password" aria-label="Password">
+  <label class="chk hide" id="agwrap"><input type="checkbox" id="ag"><span>I’m 18 or older and I agree to the <a href="#" class="lg" data-p="terms" target="_blank" rel="noopener">terms of service</a> and <a href="#" class="lg" data-p="privacy" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+  <div class="err" id="aerr" role="alert"></div>
+  <button class="btn full" id="go">Sign in</button>
+  <p style="text-align:center;margin-top:16px"><a href="#" id="sw">New here? Create an account</a></p>
+</div>
+
+<div id="appv" class="app hide">
+  <div class="top">
+    <div class="logo"><svg><use href="#coin"/></svg>coinnest</div>
+    <button class="link" id="out">Sign out</button>
+  </div>
+  <div class="hero">
+    <div class="big" id="bigcoin"><svg><use href="#coin"/></svg></div>
+    <div class="lbl">You have</div>
+    <div class="bal" id="bal">0</div>
+    <div class="sub" id="usd"></div>
+    <div class="prog">
+      <div class="tx" id="ptx"></div>
+      <div class="track"><i id="pbar"></i></div>
+    </div>
+  </div>
+
+  <section id="t-act">
+    <h2>Recent activity</h2>
+    <div id="hist"></div>
+  </section>
+
+  <section id="t-earn" class="hide">
+    <h2>Ways to earn</h2>
+    <div class="tile"><div class="em">▶</div><div class="grow"><div class="t">Watch videos</div><div class="s">Short ads, quick coins</div></div><span class="pill">Opens soon</span></div>
+    <div class="tile"><div class="em">?</div><div class="grow"><div class="t">Take surveys</div><div class="s">Share your opinion, earn more</div></div><span class="pill">Opens soon</span></div>
+    <div class="tile"><div class="em">★</div><div class="grow"><div class="t">Try offers</div><div class="s">The biggest rewards</div></div><span class="pill">Opens soon</span></div>
+    <div class="note">These open once our reward partners approve CoinNest. Your coins will be waiting here.</div>
+  </section>
+
+  <section id="t-wal" class="hide">
+    <h2>Gift cards</h2>
+    <div class="note">Cash-out starts at $5. Cards are sent in batches, within 30 days of your request.</div>
+    <div id="cards"></div>
+    <h2>Your requests</h2>
+    <div id="pay"></div>
+  </section>
+
+  <div class="foot">
+    <a href="#" class="lg" data-p="privacy" target="_blank" rel="noopener">Privacy policy</a>
+    <a href="#" class="lg" data-p="terms" target="_blank" rel="noopener">Terms of service</a>
+  </div>
+</div>
+
+<nav class="tabs hide" id="tabs" aria-label="Main"><div>
+  <button data-tab="t-act" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Activity</button>
+  <button data-tab="t-earn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Earn</button>
+  <button data-tab="t-wal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="12" rx="2"/><path d="M12 8v12M3.5 12h17M12 8c-1-3-5-4-5-1.5C7 8 9 8 12 8zM12 8c1-3 5-4 5-1.5C17 8 15 8 12 8z"/></svg>Wallet</button>
+</div></nav>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script>
+var SB_URL="https://likjzprxdvanafyfcvlo.supabase.co";
+var SB_KEY="sb_publishable_zTxI2-rjJBXcuSXFiMxuzQ_q6UK8CVJ";
+// Put the address of your public policy page here (without #privacy or #terms):
+var LEGAL="https://claude.ai/artifact/HJEsrRShkWhkm6Qef2YsjL";
+var sb=supabase.createClient(SB_URL,SB_KEY);
+var CARDS=[{id:"gc5",n:"$5 gift card",s:"$5",c:5000},{id:"gc10",n:"$10 gift card",s:"$10",c:10000},{id:"gc25",n:"$25 gift card",s:"$25",c:25000}];
+var LABEL={video:"Watched a video",survey:"Survey",offer:"Offer",redeem:"Gift card requested",reversal:"Task reversed",adjust:"Adjustment"};
+var STATUS={pending:"Pending",sent:"Sent",rejected:"Rejected"};
+var user=null,coins=0,lastCoins=null,signup=false;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+document.querySelectorAll(".lg").forEach(function(a){a.href=LEGAL+"#"+a.dataset.p});
+
+function view(){
+  $("authv").classList.toggle("hide",!!user);
+  $("appv").classList.toggle("hide",!user);
+  $("tabs").classList.toggle("hide",!user);
+  if(user)load();
+}
+async function load(){
+  var b=await sb.from("my_balance").select("coins").maybeSingle();
+  coins=(b.data&&b.data.coins)||0;
+  $("bal").textContent=coins.toLocaleString();
+  $("usd").textContent="About $"+(coins/1000).toFixed(2)+" in gift cards";
+  var left=5000-coins;
+  $("ptx").textContent=left>0?left.toLocaleString()+" more coins to unlock your first gift card":"You can cash out a gift card now";
+  $("pbar").style.width=Math.min(100,coins/5000*100)+"%";
+  if(lastCoins!==null&&coins!==lastCoins){var c=$("bigcoin");c.classList.remove("flip");void c.offsetWidth;c.classList.add("flip")}
+  lastCoins=coins;
+  var l=await sb.from("coin_ledger").select("coins,reason,created_at").order("created_at",{ascending:false}).limit(20);
+  var rows=l.data||[];
+  $("hist").innerHTML=rows.length?rows.map(function(r){
+    return'<div class="li"><div class="grow"><div class="t">'+esc(LABEL[r.reason]||r.reason)+'</div><div class="s">'+new Date(r.created_at).toLocaleDateString()+'</div></div><div class="amt '+(r.coins>0?"pos":"neg")+'">'+(r.coins>0?"+":"")+r.coins.toLocaleString()+'</div></div>'}).join(""):'<p class="s">Nothing here yet. Your coins will show up here as you earn them.</p>';
+  $("cards").innerHTML=CARDS.map(function(k){
+    return'<div class="gc"><div class="stub">'+k.s+'</div><div class="body"><div class="grow"><div class="t">Gift card</div><div class="s">'+k.c.toLocaleString()+' coins</div></div><button class="btn" data-c="'+k.id+'"'+(coins<k.c?" disabled":"")+'>Redeem</button></div></div>'}).join("");
+  var p=await sb.from("payouts").select("card_label,status,created_at").order("created_at",{ascending:false}).limit(10);
+  var pr=p.data||[];
+  $("pay").innerHTML=pr.length?pr.map(function(r){
+    return'<div class="li"><div class="grow"><div class="t">'+esc(r.card_label)+'</div><div class="s">'+new Date(r.created_at).toLocaleDateString()+'</div></div><span class="pill">'+esc(STATUS[r.status]||r.status)+'</span></div>'}).join(""):'<p class="s">No requests yet.</p>';
+}
+
+function show(h){$("box").innerHTML=h;$("ov").classList.add("on")}
+function hide(){$("ov").classList.remove("on")}
+
+$("sw").onclick=function(e){
+  e.preventDefault();signup=!signup;
+  $("go").textContent=signup?"Create account":"Sign in";
+  $("sw").textContent=signup?"Already have an account? Sign in":"New here? Create an account";
+  $("agwrap").classList.toggle("hide",!signup);
+  $("authsub").textContent=signup?"Create your account in a minute.":"Sign in to see your coins.";
+  $("aerr").textContent="";
+};
+$("go").onclick=async function(){
+  var email=$("em").value.trim(),pw=$("pw").value;
+  $("aerr").textContent="";
+  if(!email||pw.length<8){$("aerr").textContent="Enter your email and a password of 8 or more characters.";return}
+  $("go").disabled=true;
+  var r;
+  if(signup){
+    if(!$("ag").checked){$("aerr").textContent="Please confirm you are 18 or older and agree to the terms.";$("go").disabled=false;return}
+    r=await sb.auth.signUp({email:email,password:pw,options:{data:{agreed:"true"}}});
+    if(!r.error&&!r.data.session){$("aerr").textContent="Check your email and tap the confirmation link, then sign in.";}
+  }else{
+    r=await sb.auth.signInWithPassword({email:email,password:pw});
+  }
+  if(r.error)$("aerr").textContent=r.error.message;
+  $("go").disabled=false;
+};
+$("out").onclick=function(){lastCoins=null;sb.auth.signOut()};
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tab){
+    ["t-act","t-earn","t-wal"].forEach(function(s){$(s).classList.toggle("hide",s!==b.dataset.tab)});
+    document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-current",x===b?"true":"false")});
+  }
+  if(b.dataset.c){
+    var k=CARDS.filter(function(c){return c.id===b.dataset.c})[0];
+    show('<div class="t" style="font:700 22px var(--head)">Redeem a '+k.n+'?</div><p class="s">'+k.c.toLocaleString()+' coins come off your balance. We’ll send the card to this email:</p><input id="to" type="email" aria-label="Send gift card to"><div class="err" id="rerr" role="alert"></div><div class="row" style="justify-content:flex-end"><button class="btn alt" id="no">Cancel</button><button class="btn" id="yes">Redeem</button></div>');
+    $("to").value=user.email;
+    $("no").onclick=hide;
+    $("yes").onclick=async function(){
+      $("yes").disabled=true;$("rerr").textContent="";
+      try{
+        var s=await sb.auth.getSession();
+        var res=await fetch(SB_URL+"/functions/v1/request-payout",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.data.session.access_token,"apikey":SB_KEY},body:JSON.stringify({card:k.id,send_to:$("to").value.trim()})});
+        var j=await res.json();
+        if(!res.ok){$("rerr").textContent=j.error||"Something went wrong.";$("yes").disabled=false;return}
+        show('<div class="t" style="font:700 22px var(--head)">Request received</div><p class="s">'+esc(j.message)+'</p><button class="btn full" id="ok">Done</button>');
+        $("ok").onclick=function(){hide();load()};
+      }catch(x){$("rerr").textContent="No connection. Please try again.";$("yes").disabled=false}
+    };
+  }
+});
+
+sb.auth.getSession().then(function(r){user=r.data.session?r.data.session.user:null;view()});
+sb.auth.onAuthStateChange(function(_e,s){var u=s?s.user:null;if((u&&u.id)!==(user&&user.id)){user=u;view()}});
+</script>
+</body>
+</html>
