@@ -74,6 +74,10 @@ a{color:var(--ink);font-weight:700}
 label.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:12px 0}
 label.chk input{width:20px;height:20px;accent-color:var(--hero);flex:none;margin-top:2px}
 .foot{display:flex;gap:18px;justify-content:center;margin-top:28px;font-size:14px}
+.wheelbox{position:relative;width:min(86vw,340px);margin:14px auto 18px}
+.wheelbox #wheelsvg{width:100%;display:block;border-radius:50%;filter:drop-shadow(5px 5px 0 var(--bd));transition:transform 4.6s cubic-bezier(.12,.7,.1,1)}
+.wheelbox .ptr{position:absolute;left:50%;top:-16px;width:34px;margin-left:-17px;z-index:2}
+@media(prefers-reduced-motion:reduce){.wheelbox #wheelsvg{transition:none}}
 @media(prefers-reduced-motion:no-preference){@keyframes flip{from{transform:rotate(12deg) rotateY(0)}to{transform:rotate(12deg) rotateY(360deg)}}.hero .big.flip{animation:flip .8s ease-in-out}}
 </style>
 </head>
@@ -125,6 +129,20 @@ label.chk input{width:20px;height:20px;accent-color:var(--hero);flex:none;margin
     <div class="note">These open once our reward partners approve CoinNest. Your coins will be waiting here.</div>
   </section>
 
+  <section id="t-spin" class="hide">
+    <h2>Spin the wheel</h2>
+    <div class="note">Watch a short ad, then spin for coins. <span id="left"></span></div>
+    <div class="wheelbox">
+      <svg class="ptr" viewBox="0 0 36 40" aria-hidden="true"><path d="M3 3H33L18 37Z" fill="#FF6F91" stroke="#16134A" stroke-width="3" stroke-linejoin="round"/></svg>
+      <svg id="wheelsvg" viewBox="0 0 300 300" role="img" aria-label="Prize wheel"><g id="wheel"></g></svg>
+    </div>
+    <div class="err" id="serr" role="alert" style="text-align:center"></div>
+    <button class="btn full" id="spinbtn" disabled>Watch ad and spin</button>
+    <h2>Your chances</h2>
+    <p class="s">Each spin gives one of these prizes. The wheel’s slices are equal in size, but the chances are not.</p>
+    <div id="odds"></div>
+  </section>
+
   <section id="t-wal" class="hide">
     <h2>Gift cards</h2>
     <div class="note">Cash-out starts at $5. Cards are sent in batches, within 30 days of your request.</div>
@@ -142,6 +160,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--hero);flex:none;margin
 <nav class="tabs hide" id="tabs" aria-label="Main"><div>
   <button data-tab="t-act" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Activity</button>
   <button data-tab="t-earn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Earn</button>
+  <button data-tab="t-spin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/></svg>Spin</button>
   <button data-tab="t-wal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="12" rx="2"/><path d="M12 8v12M3.5 12h17M12 8c-1-3-5-4-5-1.5C7 8 9 8 12 8zM12 8c1-3 5-4 5-1.5C17 8 15 8 12 8z"/></svg>Wallet</button>
 </div></nav>
 
@@ -182,6 +201,7 @@ async function load(){
   $("pbar").style.width=Math.min(100,coins/5000*100)+"%";
   if(lastCoins!==null&&coins!==lastCoins){var c=$("bigcoin");c.classList.remove("flip");void c.offsetWidth;c.classList.add("flip")}
   lastCoins=coins;
+  spinStatus();
   var l=await sb.from("coin_ledger").select("coins,reason,created_at").order("created_at",{ascending:false}).limit(20);
   var rows=l.data||[];
   $("hist").innerHTML=rows.length?rows.map(function(r){
@@ -202,6 +222,7 @@ $("sw").onclick=function(e){
   $("go").textContent=signup?"Create account":"Sign in";
   $("sw").textContent=signup?"Already have an account? Sign in":"New here? Create an account";
   $("agwrap").classList.toggle("hide",!signup);
+  $("em").setAttribute("autocomplete",signup?"off":"email");$("pw").setAttribute("autocomplete",signup?"new-password":"current-password");$("em").value="";$("pw").value="";
   $("authsub").textContent=signup?"Create your account in a minute.":"Sign in to see your coins.";
   $("aerr").textContent="";
 };
@@ -227,8 +248,9 @@ $("out").onclick=function(){lastCoins=null;sb.auth.signOut()};
 
 document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
+  if(b.id==="spinbtn"){spinNow();return}
   if(b.dataset.tab){
-    ["t-act","t-earn","t-wal"].forEach(function(s){$(s).classList.toggle("hide",s!==b.dataset.tab)});
+    ["t-act","t-earn","t-spin","t-wal"].forEach(function(s){$(s).classList.toggle("hide",s!==b.dataset.tab)});
     document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-current",x===b?"true":"false")});
   }
   if(b.dataset.c){
@@ -249,6 +271,67 @@ document.addEventListener("click",function(e){
     };
   }
 });
+
+var WHEEL=[1,2,5,1,10,2,25,100,999];
+var WCOL=["#FFFFFF","#FF6F91","#8FE8C0","#FFFFFF","#FF6F91","#8FE8C0","#FFFFFF","#FF6F91","#FFD23F"];
+var ODDS=[[1,"55%"],[2,"28%"],[5,"12%"],[10,"4%"],[25,"0.8%"],[100,"0.19%"],[999,"0.01% (1 in 10,000)"]];
+var rot=0,REDUCE=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function buildWheel(){
+  var n=WHEEL.length,step=360/n,h="";
+  function pt(a,r){var t=a*Math.PI/180;return(150+r*Math.sin(t)).toFixed(2)+" "+(150-r*Math.cos(t)).toFixed(2)}
+  for(var i=0;i<n;i++){
+    var a0=i*step,a1=a0+step;
+    h+='<path d="M150 150 L'+pt(a0,146)+' A146 146 0 0 1 '+pt(a1,146)+' Z" fill="'+WCOL[i]+'" stroke="#16134A" stroke-width="2.5"/>';
+    h+='<text x="150" y="62" transform="rotate('+(a0+step/2)+' 150 150)" text-anchor="middle" font-size="'+(WHEEL[i]>=100?22:26)+'" font-weight="800" fill="#16134A" font-family="Bricolage Grotesque,sans-serif">'+WHEEL[i]+'</text>';
+  }
+  $("wheel").innerHTML=h+'<circle cx="150" cy="150" r="24" fill="#FFD23F" stroke="#16134A" stroke-width="3"/>';
+  $("odds").innerHTML=ODDS.map(function(o){return'<div class="li"><div class="grow t">'+o[0]+' coin'+(o[0]>1?"s":"")+'</div><div class="s">'+o[1]+'</div></div>'}).join("");
+}
+buildWheel();
+function landOn(coins){
+  var idxs=[];WHEEL.forEach(function(v,i){if(v===coins)idxs.push(i)});
+  var idx=idxs[Math.floor(Math.random()*idxs.length)],step=360/WHEEL.length;
+  var target=-(idx*step+step/2+(Math.random()-.5)*18);
+  var delta=((target-rot)%360+360)%360;
+  rot=rot+1800+delta;
+  $("wheelsvg").style.transform="rotate("+rot+"deg)";
+}
+async function fn(name,body){
+  try{
+    var s=await sb.auth.getSession();
+    var res=await fetch(SB_URL+"/functions/v1/"+name,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.data.session.access_token,"apikey":SB_KEY},body:JSON.stringify(body)});
+    var j=await res.json();
+    return res.ok?j:{error:j.error||"Something went wrong."};
+  }catch(e){return{error:"No connection. Please try again."}}
+}
+async function spinStatus(){
+  var st=await fn("spin",{action:"status"}),b=$("spinbtn");
+  if(st.error){$("left").textContent="The wheel is getting ready.";b.disabled=true;return}
+  $("left").textContent=st.remaining+(st.remaining===1?" spin":" spins")+" left today.";
+  b.disabled=st.remaining<=0;
+}
+async function spinNow(){
+  var btn=$("spinbtn");btn.disabled=true;$("serr").textContent="";
+  var st=await fn("spin",{action:"start"});
+  if(st.error){$("serr").textContent=st.error;btn.disabled=false;return}
+  $("left").textContent=st.remaining+(st.remaining===1?" spin":" spins")+" left today.";
+  var left=st.wait;
+  function draw(){show('<div class="t" style="font:700 22px var(--head)">Ad placeholder</div><div style="font:800 48px var(--head);color:var(--hero);margin:6px 0">'+left+'</div><p class="s">A real ad plays here once our ad partner is connected. Please wait for it to finish.</p>')}
+  draw();
+  var iv=setInterval(async function(){
+    left--;
+    if(left>0){draw();return}
+    clearInterval(iv);hide();
+    var r=await fn("spin",{action:"spin",ticket:st.ticket});
+    if(r.error){$("serr").textContent=r.error;btn.disabled=st.remaining<=0;return}
+    landOn(r.coins);
+    setTimeout(function(){
+      show('<div class="t" style="font:700 22px var(--head)">'+(r.coins>=999?"Jackpot!":"Nice spin")+'</div><div style="font:800 52px var(--head);color:var(--hero);margin:6px 0">+'+r.coins+'</div><p class="s">coins added to your balance.</p><button class="btn full" id="ok2">Done</button>');
+      $("ok2").onclick=hide;
+      load();
+    },REDUCE?200:4800);
+  },1000);
+}
 
 sb.auth.getSession().then(function(r){user=r.data.session?r.data.session.user:null;view()});
 sb.auth.onAuthStateChange(function(_e,s){var u=s?s.user:null;if((u&&u.id)!==(user&&user.id)){user=u;view()}});
